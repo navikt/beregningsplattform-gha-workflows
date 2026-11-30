@@ -29,7 +29,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # ratchet:step-security/harden-runner@v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # ratchet:step-security/harden-runner@v2.23.0
         with:
           egress-policy: audit
 
@@ -46,7 +46,7 @@ jobs:
           java-version: "25"
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066  # ratchet:github/codeql-action/init@v4.39.3
+        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # ratchet:github/codeql-action/init@v4.39.4
         with:
           tools: linked
           languages: ${{ matrix.language }}
@@ -61,6 +61,6 @@ jobs:
         run: $BUILD_COMMAND
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066  # ratchet:github/codeql-action/analyze@v4.39.3
+        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # ratchet:github/codeql-action/analyze@v4.39.4
         with:
           category: "/language:${{ matrix.language }}"
