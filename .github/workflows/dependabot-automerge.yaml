@@ -57,12 +57,12 @@ jobs:
       merged-pr-count: ${{ steps.automerge.outputs.merged-pr-count }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # ratchet:step-security/harden-runner@v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # ratchet:step-security/harden-runner@v2.23.0
         with:
           egress-policy: audit
 
       - name: Create GitHub App Token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # ratchet:actions/create-github-app-token@v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # ratchet:actions/create-github-app-token@v3.4.0
         id: app-token
         with:
           client-id: ${{ secrets.APP_ID }} # zizmor: ignore[secrets-outside-env] reusable workflow consumes caller-provided org/environment secret
@@ -72,7 +72,7 @@ jobs:
 
       - name: Automerge Dependabot PRs
         id: automerge
-        uses: navikt/automerge-dependabot@2c57e8fdb262ad558901e1242c89b19346e3a7a1 # ratchet:navikt/automerge-dependabot@v1.7.0
+        uses: navikt/automerge-dependabot@69852d2204654904759e85f88f4a45bbf8854905 # ratchet:navikt/automerge-dependabot@v1.8.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           minimum-age-of-pr: ${{ inputs.minimum-age-of-pr }}
