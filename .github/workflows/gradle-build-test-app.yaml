@@ -33,6 +33,16 @@ on:
         type: string
         default: "gradle-build"
         description: Artifact name prefix. The artifact is named <artifact-name>-<run_id>. Must be unique per run when called from a matrix.
+      upload-coverage:
+        required: false
+        type: boolean
+        default: false
+        description: Upload test coverage XML report
+      coverage-report-path:
+        required: false
+        type: string
+        default: "build/reports/kover/report.xml"
+        description: Path to coverage XML report relative to the module directory
 
 jobs:
   build-and-test:
@@ -72,3 +82,13 @@ jobs:
           name: ${{ inputs.artifact-name }}-${{ github.run_id }}
           path: ${{ format('{0}/build/', inputs.artifact-directory || inputs.project-directory) }}
           retention-days: 1
+
+      - name: Upload test coverage report
+        if: ${{ inputs.upload-coverage }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-${{ inputs.artifact-name }}-${{ github.run_id }}
+          path: ${{ format('{0}/{1}', inputs.artifact-directory || inputs.project-directory, inputs.coverage-report-path) }}
+          retention-days: 1
+          if-no-files-found: warn
