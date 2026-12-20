@@ -43,10 +43,16 @@ on:
         type: string
         default: "build/reports/kover/report.xml"
         description: Path to coverage XML report relative to the module directory
+      coverage-task:
+        required: false
+        type: string
+        default: ""
+        description: Optional Gradle task for generating the test coverage report
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # ratchet:step-security/harden-runner@v2.24.0
@@ -83,8 +89,23 @@ jobs:
           path: ${{ format('{0}/build/', inputs.artifact-directory || inputs.project-directory) }}
           retention-days: 1
 
+      - name: Generate test coverage report
+        id: generate-coverage
+        if: ${{ inputs.upload-coverage && inputs.coverage-task != '' }}
+        continue-on-error: true
+        working-directory: ${{ inputs.project-directory }}
+        env:
+          COVERAGE_TASK: ${{ inputs.coverage-task }}
+        shell: bash
+        run: |
+          if [[ ! "$COVERAGE_TASK" =~ ^:?[a-zA-Z0-9_][a-zA-Z0-9_-]*(:[a-zA-Z0-9_][a-zA-Z0-9_-]*)*$ ]]; then
+            echo "::warning::Invalid coverage task"
+            exit 1
+          fi
+          ./gradlew "$COVERAGE_TASK" -x test
+
       - name: Upload test coverage report
-        if: ${{ inputs.upload-coverage }}
+        if: ${{ inputs.upload-coverage && steps.generate-coverage.outcome != 'failure' }}
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # ratchet:actions/upload-artifact@v7.0.2
         with:
